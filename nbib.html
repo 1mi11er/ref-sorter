@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBIB Reference Reviewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .upload-section {
+            padding: 40px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .file-input-wrapper:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 40px;
+            height: 8px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px 40px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .reference-viewer {
+            padding: 40px;
+            min-height: 400px;
+            display: none;
+        }
+
+        .reference-content {
+            background: #fff;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .reference-field {
+            margin-bottom: 20px;
+        }
+
+        .field-label {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .field-value {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .control-btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .reject-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+
+        .reject-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .accept-btn {
+            background: linear-gradient(135deg, #51cf66, #40c057);
+            color: white;
+        }
+
+        .accept-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(81, 207, 102, 0.3);
+        }
+
+        .keyboard-hint {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .download-section {
+            padding: 30px 40px;
+            text-align: center;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(44, 62, 80, 0.3);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(44, 62, 80, 0.4);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>NBIB Reference Reviewer</h1>
+            <p>Review references one by one and build your BibTeX collection</p>
+        </div>
+
+        <div class="upload-section" id="uploadSection">
+            <label for="nbibFile" class="file-input-wrapper">
+                <input type="file" id="nbibFile" accept=".nbib,.txt" />
+                Choose NBIB File
+            </label>
+            <p style="margin-top: 20px; color: #666;">Upload your NBIB file to start reviewing references</p>
+        </div>
+
+        <div class="progress-bar hidden" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="stats hidden" id="statsSection">
+            <div class="stat">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="currentIndex">0</div>
+                <div class="stat-label">Current</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="acceptedCount">0</div>
+                <div class="stat-label">Accepted</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="rejectedCount">0</div>
+                <div class="stat-label">Rejected</div>
+            </div>
+        </div>
+
+        <div class="reference-viewer" id="referenceViewer">
+            <div class="reference-content" id="referenceContent">
+                <!-- Reference details will be populated here -->
+            </div>
+            
+            <div class="controls">
+                <button class="control-btn reject-btn" id="rejectBtn" onclick="rejectReference()">
+                    Reject (Z)
+                </button>
+                <button class="control-btn accept-btn" id="acceptBtn" onclick="acceptReference()">
+                    Accept (M)
+                </button>
+            </div>
+            
+            <div class="keyboard-hint">
+                Use Z to reject or M to accept. Navigation keys: ← Previous, → Next
+            </div>
+        </div>
+
+        <div class="download-section hidden" id="downloadSection">
+            <button class="download-btn" id="downloadBtn" onclick="downloadBibtex()">
+                Download BibTeX File
+            </button>
+            <p style="margin-top: 15px; color: #666;">Download your accepted references as a BibTeX file</p>
+        </div>
+    </div>
+
+    <script>
+        let references = [];
+        let currentIndex = 0;
+        let acceptedReferences = [];
+        let rejectedReferences = [];
+
+        document.getElementById('nbibFile').addEventListener('change', handleFileUpload);
+        document.addEventListener('keydown', handleKeyPress);
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                parseNbibFile(e.target.result);
+            };
+            reader.readAsText(file);
+        }
+
+        function parseNbibFile(content) {
+            references = [];
+            
+            console.log('File content length:', content.length);
+            console.log('First 500 characters:', JSON.stringify(content.substring(0, 500)));
+            
+            // Normalize line endings and clean up
+            content = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            
+            // Try different splitting methods
+            let entries = content.split('\n\n').filter(entry => entry.trim());
+            console.log(`Method 1 - Double newline split: ${entries.length} entries`);
+            
+            // If no double newlines, try splitting by empty lines or records starting with OWN/TI
+            if (entries.length <= 1) {
+                entries = content.split(/\n(?=OWN\s)/g).filter(entry => entry.trim());
+                console.log(`Method 2 - OWN split: ${entries.length} entries`);
+            }
+            
+            // If still no luck, try splitting by lines starting with field codes
+            if (entries.length <= 1) {
+                const lines = content.split('\n');
+                let currentEntry = '';
+                entries = [];
+                
+                lines.forEach((line, i) => {
+                    if (i < 10) console.log(`Line ${i}: "${line}" (length: ${line.length})`);
+                    if (line.match(/^[A-Z]{2,4}\s/) && currentEntry) {
+                        entries.push(currentEntry.trim());
+                        currentEntry = line;
+                    } else {
+                        currentEntry += '\n' + line;
+                    }
+                });
+                if (currentEntry.trim()) {
+                    entries.push(currentEntry.trim());
+                }
+                console.log(`Method 3 - Field code split: ${entries.length} entries`);
+            }
+            
+            console.log(`Found ${entries.length} potential entries`);
+            if (entries.length > 0) {
+                console.log('First entry preview:', JSON.stringify(entries[0].substring(0, 200)));
+            }
+            
+            entries.forEach((entry, index) => {
+                const ref = {};
+                const lines = entry.split('\n');
+                console.log(`\nProcessing entry ${index + 1} with ${lines.length} lines`);
+                
+                lines.forEach((line, lineIndex) => {
+                    if (lineIndex < 3) console.log(`  Line ${lineIndex}: "${line}"`);
+                    
+                    // Try multiple regex patterns
+                    let match = line.match(/^([A-Z]{2,4})\s{1,}-\s*(.+)$/);
+                    if (!match) match = line.match(/^([A-Z]{2,4})\s*-\s*(.+)$/);
+                    if (!match) match = line.match(/^([A-Z]{2,4})\s{2}-\s*(.+)$/);
+                    
+                    if (match) {
+                        const field = match[1];
+                        const value = match[2].trim();
+                        console.log(`  ✓ Matched field: ${field} = ${value.substring(0, 50)}...`);
+                        
+                        if (!ref[field]) {
+                            ref[field] = value;
+                        } else {
+                            if (field === 'AU') {
+                                ref[field] += ' and ' + value;
+                            } else {
+                                ref[field] += '; ' + value;
+                            }
+                        }
+                    } else if (line.trim()) {
+                        console.log(`  ✗ No match for: "${line}"`);
+                    }
+                });
+                
+                console.log(`Entry ${index + 1} result:`, Object.keys(ref));
+                
+                if (Object.keys(ref).length > 0) {
+                    references.push(ref);
+                }
+            });
+
+            console.log(`Successfully parsed ${references.length} references`);
+
+            if (references.length > 0) {
+                startReview();
+            } else {
+                alert(`No valid references found in the file. Found ${entries.length} potential entries but none contained valid field patterns. Check console for details.`);
+            }
+        }
+
+        function startReview() {
+            document.getElementById('uploadSection').classList.add('hidden');
+            document.getElementById('progressBar').classList.remove('hidden');
+            document.getElementById('statsSection').classList.remove('hidden');
+            document.getElementById('referenceViewer').style.display = 'block';
+            document.getElementById('downloadSection').classList.remove('hidden');
+            
+            currentIndex = 0;
+            updateStats();
+            displayCurrentReference();
+        }
+
+        function displayCurrentReference() {
+            if (currentIndex >= references.length) {
+                document.getElementById('referenceContent').innerHTML = 
+                    '<div style="text-align: center; padding: 40px;"><h2>Review Complete!</h2><p>You have reviewed all references.</p></div>';
+                return;
+            }
+
+            const ref = references[currentIndex];
+            const content = document.getElementById('referenceContent');
+            
+            let html = '';
+            const fieldNames = {
+                'TI': 'Title',
+                'AU': 'Authors',
+                'SO': 'Source',
+                'AB': 'Abstract',
+                'PY': 'Publication Year',
+                'DP': 'Date Published',
+                'VI': 'Volume',
+                'IP': 'Issue',
+                'PG': 'Pages',
+                'DO': 'DOI',
+                'AID': 'Article ID/DOI',
+                'PMID': 'PubMed ID',
+                'JT': 'Journal Title',
+                'TA': 'Title Abbreviation',
+                'OWN': 'Owner',
+                'OT': 'Other Terms',
+                'OID': 'Object ID',
+                'LID': 'Location ID',
+                'ISSN': 'ISSN',
+                'LA': 'Language',
+                'PT': 'Publication Type'
+            };
+
+            Object.keys(ref).forEach(field => {
+                const label = fieldNames[field] || field;
+                html += `
+                    <div class="reference-field">
+                        <div class="field-label">${label}</div>
+                        <div class="field-value">${ref[field]}</div>
+                    </div>
+                `;
+            });
+
+            content.innerHTML = html;
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('totalCount').textContent = references.length;
+            document.getElementById('currentIndex').textContent = Math.min(currentIndex + 1, references.length);
+            document.getElementById('acceptedCount').textContent = acceptedReferences.length;
+            document.getElementById('rejectedCount').textContent = rejectedReferences.length;
+            
+            const progress = (currentIndex / references.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function acceptReference() {
+            if (currentIndex < references.length) {
+                acceptedReferences.push(references[currentIndex]);
+                nextReference();
+            }
+        }
+
+        function rejectReference() {
+            if (currentIndex < references.length) {
+                rejectedReferences.push(references[currentIndex]);
+                nextReference();
+            }
+        }
+
+        function nextReference() {
+            currentIndex++;
+            displayCurrentReference();
+        }
+
+        function previousReference() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                displayCurrentReference();
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (references.length === 0) return;
+            
+            switch(event.key.toLowerCase()) {
+                case 'z':
+                    rejectReference();
+                    break;
+                case 'm':
+                    acceptReference();
+                    break;
+                case 'arrowleft':
+                    previousReference();
+                    break;
+                case 'arrowright':
+                    nextReference();
+                    break;
+            }
+        }
+
+        function convertToBibtex(ref) {
+            const generateKey = () => {
+                const author = ref.AU ? ref.AU.split(',')[0].replace(/[^a-zA-Z]/g, '') : 'Unknown';
+                const year = ref.PY || 'NoYear';
+                const title = ref.TI ? ref.TI.split(' ')[0].replace(/[^a-zA-Z]/g, '') : 'NoTitle';
+                return `${author}${year}${title}`.substring(0, 30);
+            };
+
+            const key = generateKey();
+            let bibtex = `@article{${key},\n`;
+            
+            const bibtexFields = {
+                'TI': 'title',
+                'AU': 'author',
+                'JT': 'journal',
+                'SO': 'journal',
+                'PY': 'year',
+                'DP': 'year',
+                'VI': 'volume',
+                'IP': 'number',
+                'PG': 'pages',
+                'DO': 'doi',
+                'AID': 'doi',
+                'AB': 'abstract',
+                'PMID': 'pmid',
+                'ISSN': 'issn',
+                'LA': 'language'
+            };
+
+            Object.keys(ref).forEach(field => {
+                const bibtexField = bibtexFields[field];
+                if (bibtexField && ref[field]) {
+                    let value = ref[field].replace(/"/g, '\\"');
+                    if (field === 'AU') {
+                        value = value.replace(/,/g, ' and');
+                    }
+                    bibtex += `  ${bibtexField} = {${value}},\n`;
+                }
+            });
+
+            bibtex = bibtex.slice(0, -2) + '\n}\n\n';
+            return bibtex;
+        }
+
+        function downloadBibtex() {
+            if (acceptedReferences.length === 0) {
+                alert('No accepted references to download.');
+                return;
+            }
+
+            let bibtexContent = '';
+            acceptedReferences.forEach(ref => {
+                bibtexContent += convertToBibtex(ref);
+            });
+
+            const blob = new Blob([bibtexContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'accepted_references.bib';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
